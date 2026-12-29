@@ -738,22 +738,14 @@ setInterval(()=>{
   $('li').href='https://lichess.org/paste?pgn='+encodeURIComponent(pgn());
   setTimeout(()=>{if(shownFor===gameNo&&!$('game').hidden)end_.hidden=false},600);
 },200);
-// поддержка звёздами: адрес программы берётся из файла worker.txt
+// поддержка игры
 const don=document.createElement('div');
-don.innerHTML='<h3>⭐ Поддержать игру</h3><p><small>Добровольно. Если ты младше 18, сначала спроси родителей.</small></p>'+[10,50,100].map(n=>`<button class="c" data-star="${n}">${n} ⭐</button>`).join('')+'<p id="dstat"></p>';
+don.innerHTML='<h3>⭐ Поддержать игру</h3><p>Чтобы поддержать, отправьте звёзды пользователю с именем <b>@One_likethat</b></p><p><small>Это добровольно. Если тебе нет 18, сначала спроси родителей.</small></p><button class="c big" id="donopen">Открыть профиль</button>';
 $('more').append(don);
-don.querySelectorAll('[data-star]').forEach(b=>b.onclick=async()=>{
-  const say_=t=>$('dstat').textContent=t,app=window.Telegram&&Telegram.WebApp;
-  if(!app||!app.openInvoice){say_('Открой игру внутри Telegram.');return}
-  try{
-    const f=await fetch('worker.txt?'+Date.now());if(!f.ok){say_('Поддержка скоро появится.');return}
-    const base=(await f.text()).trim().replace(/\/+$/,'');
-    const r=await(await fetch(base+'/invoice?amount='+b.dataset.star)).json();
-    if(!r.link)throw 0;
-    app.openInvoice(r.link,s=>{if(s==='paid'){save('star',1);say_('Спасибо! ⭐ Ты друг котиков.')}});
-  }catch(e){say_('Не получилось. Попробуй позже.')}
-});
-if(load('star',0))don.querySelector('#dstat').textContent='⭐ Ты друг котиков. Спасибо!';
+$('donopen').onclick=()=>{
+  const link='https://t.me/One_likethat',app=window.Telegram&&Telegram.WebApp;
+  if(app&&app.initData&&app.openTelegramLink)app.openTelegramLink(link);else window.open(link,'_blank');
+};
 </script>
 </body>
 </html>
